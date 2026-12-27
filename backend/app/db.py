@@ -11,7 +11,19 @@ DATABASE_URL = os.getenv(
     "mysql+pymysql://root:@localhost:3306/cryptolens",
 )
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+# TiDB Cloud only accepts encrypted connections. DB_SSL=true switches that on.
+connect_args = {}
+if os.getenv("DB_SSL", "").lower() == "true":
+    import certifi
+
+    connect_args["ssl"] = {"ca": certifi.where()}
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True,
+    pool_recycle=280,
+    connect_args=connect_args,
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
