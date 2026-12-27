@@ -1,3 +1,4 @@
+import os
 from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -10,7 +11,7 @@ from .routers import scans
 from .uploads import MAX_UPLOAD_BYTES
 
 Base.metadata.create_all(bind=engine)
-
+ORIGINS = [o.strip() for o in os.getenv('ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if o.strip()]
 app = FastAPI(title='CryptoLens API')
 
 
@@ -26,7 +27,7 @@ async def limit_upload_size(request: Request, call_next):
 # Added after the size check so CORS wraps it and even error replies carry CORS headers
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=['http://localhost:5173', 'http://127.0.0.1:5173'],
+    allow_origins= ORIGINS,
     allow_methods=['*'],
     allow_headers=['*'],
 )

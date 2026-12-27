@@ -16,8 +16,7 @@ async function request(path, options) {
  }
  const body = await response.json().catch(() => null)
  if (!response.ok) {
- // FastAPI sends a string for our own errors and a list for validation
-errors
+ // FastAPI sends a string for our own errors and a list for validation errors
  const detail = body?.detail
  const message = Array.isArray(detail)
  ? detail.map((item) => item.msg).join('. ')
